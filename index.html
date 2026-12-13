@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#04070d">
+  <title>深渊回声 · ABYSS ECHO</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+</head>
+<body>
+  <div id="app">
+    <header id="masthead">
+      <div class="brand">
+        <div id="emblem" aria-hidden="true"></div>
+        <div class="brand-text">
+          <h1 class="title">深渊回声</h1>
+          <p class="subtitle">ABYSS · ECHO — 于无光深渊，以回声看见黑暗</p>
+          <p class="tagline" id="tagline">声音即视觉 · 声音即危险</p>
+        </div>
+      </div>
+    </header>
+
+    <section id="hud">
+      <div class="gauge"><span class="g-label">深度</span><span class="g-value" id="depth">800m</span></div>
+      <div class="gauge"><span class="g-label">艇体</span><span class="g-dots" id="hearts"></span></div>
+      <div class="gauge"><span class="g-label">核心</span><span class="g-dots" id="cores"></span></div>
+      <div class="gauge gauge-energy">
+        <span class="g-label">声呐能量</span>
+        <div class="wavy" id="wavy"><svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true">
+          <path id="wavy-path" d=""/><path id="wavy-fill" d=""/></svg></div>
+      </div>
+      <div class="gauge"><span class="g-label">氧气</span><span class="g-value" id="oxygen">100%</span></div>
+      <div class="gauge gauge-biome"><span class="g-label">深度带</span><span class="g-value" id="biome">大陆架残响</span></div>
+      <div class="gauge gauge-objective"><span class="g-label">本层目标</span>
+        <span class="g-value" id="objective">拾取回声</span><canvas id="indicator" width="48" height="48" aria-hidden="true"></canvas></div>
+      <div class="hud-btns">
+        <button id="btn-pause" class="ae-btn">暂停 (P)</button>
+        <button id="btn-sound" class="ae-btn">音效: 开 (M)</button>
+        <button id="btn-daily" class="ae-btn">每日种子</button>
+        <button id="btn-share" class="ae-btn">复制存档码</button>
+        <button id="btn-archive" class="ae-btn" aria-expanded="false">◈ 回声档案</button>
+      </div>
+    </section>
+
+    <section id="toolbar" aria-label="声呐与潜行控制">
+      <div class="ae-tabs" id="sonar-tabs" role="tablist" aria-label="声呐波型"></div>
+      <div class="tool-right">
+        <button id="btn-decoy" class="ae-btn ae-btn-filled">诱饵 (Q) <span id="decoy-count">2</span></button>
+        <div class="ae-tabs gait-tabs" id="gait-tabs" role="group" aria-label="推进档位">
+          <button class="ae-tab" data-gait="creep" type="button">潜行</button>
+          <button class="ae-tab" data-gait="walk" type="button" aria-pressed="true">划水</button>
+          <button class="ae-tab" data-gait="run" type="button">急推</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="stage">
+      <div id="frame">
+        <canvas id="game"></canvas>
+        <canvas id="minimap"></canvas>
+        <button id="btn-ping">声呐</button>
+        <button id="btn-decoy-touch">诱饵</button>
+        <div id="overlay"><div id="overlay-content"></div></div>
+        <div id="upgrade-layer" hidden><div id="upgrade-cards"></div></div>
+      </div>
+    </section>
+
+    <footer id="foot">
+      <p>声波掠壁微明，瞬息复暗 · 航行与鸣响皆露行迹 · 投饵可引猎手改道 · 每层改造，只改“你怎么听”</p>
+    </footer>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/rng.js"></script>
+  <script src="js/shapes.js"></script>
+  <script src="js/edge.js"></script>
+  <script src="js/specs.js"></script>
+  <script src="js/save.js"></script>
+  <script src="js/vectors.js"></script>
+  <script src="theme/m3e-core.js"></script>
+  <script src="theme/abyss-theme.js"></script>
+  <script src="js/archive.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/sonar.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

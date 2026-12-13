@@ -1,0 +1,123 @@
+/* ============================================================
+ * 实验田组件层 · M3 Expressive 语义（AOSP17 / MDC tokens）
+ * 按钮 / Tabs / Card / 形状 / 状态层；由主题层注入 --ae-* 角色。
+ * 形状与状态层取自 gw_v3/src/aosp/md3Tokens.ts（ShapeTokens / StateTokens）。
+ * ============================================================ */
+.ae-btn, .ae-tab, .ae-chip {
+  font-family: inherit; -webkit-tap-highlight-color: transparent;
+  border: 1px solid var(--ae-outline-variant); border-radius: 10px;
+  background: transparent; color: var(--ae-on-surface);
+  font-size: 11px; padding: 7px 11px; cursor: pointer; letter-spacing: .05em;
+  transition: background-color 200ms cubic-bezier(0.05,0.7,0.1,1), color 200ms cubic-bezier(0.05,0.7,0.1,1);
+}
+.ae-btn:hover, .ae-tab:hover, .ae-chip:hover { background: var(--ae-state-hover, rgba(222,228,228,.08)); }
+.ae-btn:active, .ae-tab:active, .ae-chip:active { background: var(--ae-state-pressed, rgba(222,228,228,.10)); }
+.ae-btn-filled { background: var(--ae-primary); border-color: var(--ae-primary); color: var(--ae-on-primary); }
+.ae-btn-filled:hover { background: var(--ae-primary); }
+.ae-btn:focus-visible, .ae-tab:focus-visible, .ae-chip:focus-visible, .ae-card:focus-visible {
+  outline: 2px solid var(--ae-primary); outline-offset: 2px;
+}
+
+/* AospTabs：波型 / 档位 */
+.ae-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.ae-tab { display: inline-flex; align-items: center; gap: 6px; border-radius: 11px; }
+.ae-tab .glyph { font-size: 14px; line-height: 1; color: var(--ae-primary); }
+.ae-tab[aria-pressed="true"] { background: var(--ae-primary); border-color: var(--ae-primary); color: var(--ae-on-primary); }
+.ae-tab[aria-pressed="true"] .glyph { color: var(--ae-on-primary); }
+.ae-tab .key { font-size: 9px; opacity: .65; font-variant-numeric: tabular-nums; }
+
+/* AospCard：三选一升级卡 */
+.ae-card {
+  width: min(180px, 30%); min-height: 168px; padding: 16px 12px;
+  border: 1px solid var(--ae-outline-variant); border-radius: 18px 14px 18px 14px;
+  background: var(--ae-surface-high); color: var(--ae-on-surface);
+  text-align: center; cursor: pointer; line-height: 1.5;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px;
+  transition: background-color 200ms cubic-bezier(0.05,0.7,0.1,1), transform 200ms cubic-bezier(0.05,0.7,0.1,1);
+}
+.ae-card:hover { background: var(--ae-state-hover, rgba(222,228,228,.08)); }
+.ae-card .glyph { font-size: 28px; line-height: 1; color: var(--ae-primary); }
+.ae-card .name { font-size: 14px; font-weight: 600; letter-spacing: 2px; }
+.ae-card .desc { font-size: 10px; color: var(--ae-on-surface-variant); letter-spacing: .3px; }
+.ae-card .tag { font-size: 10px; padding: 2px 8px; border-radius: 8px;
+  border: 1px solid var(--ae-outline-variant); color: var(--ae-tertiary); }
+.ae-card .idx { font-size: 10px; color: var(--ae-on-surface-variant); font-variant-numeric: tabular-nums; }
+
+/* AospWavyProgress：能量条波形由 main.js 写入 path */
+#wavy-path { stroke-linecap: round; }
+#wavy-fill { fill: var(--ae-primary); }
+
+@media (max-width: 700px) {
+  .ae-card { width: min(140px, 31%); min-height: 140px; padding: 12px 8px; }
+  .ae-card .glyph { font-size: 22px; }
+  .ae-card .name { font-size: 12px; letter-spacing: 1px; }
+  .ae-card .desc { font-size: 9px; }
+}
+
+/* ============================================================
+ * 深化层：目标仪表 / 真源形变指示器 / 回声档案
+ * 语义对齐 AospDialog / AospTabs / AospCard / AospStretchList，
+ * 形状与状态层取自 gw_v3/src/aosp/md3Tokens.ts，配色全部 --ae-*。
+ * ============================================================ */
+.gauge-objective { min-width: 132px; display: flex; flex-direction: column; }
+.gauge-objective .g-value { font-size: 12px; color: var(--ae-tertiary); font-variant-numeric: tabular-nums; }
+#indicator { position: absolute; right: 6px; top: 4px; width: 44px; height: 44px; pointer-events: none; }
+.gauge-objective { position: relative; }
+
+/* AospDialog：居中模态 + 圆角容器 */
+#archive-layer {
+  position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center;
+  padding: 16px; background: rgba(2, 6, 10, 0.78);
+}
+#archive-layer[hidden] { display: none; }
+.ar-locked { overflow: hidden; }
+.ar-dialog {
+  width: min(760px, 100%); max-height: min(86vh, 760px); box-sizing: border-box;
+  display: flex; flex-direction: column;
+  border: 1px solid var(--ae-outline-variant); border-radius: 22px 18px 22px 18px;
+  background: var(--ae-surface-low); color: var(--ae-on-surface);
+}
+.ar-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 10px; }
+.ar-head h2 { margin: 0; font-size: 17px; letter-spacing: 4px; font-weight: 600; }
+.ar-tabs { padding: 0 18px 10px; border-bottom: 1px solid var(--ae-outline-variant); }
+.ar-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 14px 18px 18px; }
+.ar-content { display: flex; flex-direction: column; gap: 10px; }
+.ar-foot { padding: 10px 18px; border-top: 1px solid var(--ae-outline-variant);
+  font-size: 10px; letter-spacing: .06em; color: var(--ae-on-surface-variant); }
+.ar-intro { margin: 0 0 4px; font-size: 12px; line-height: 1.7; letter-spacing: .5px;
+  color: var(--ae-on-surface-variant); }
+.ar-sub { margin: 12px 0 2px; font-size: 12px; letter-spacing: 2px; color: var(--ae-primary); font-weight: 600; }
+
+/* AospCard 语义 + 真源形状徽记 */
+.ar-card {
+  display: flex; gap: 14px; align-items: center; padding: 12px 14px;
+  border: 1px solid var(--ae-outline-variant); border-radius: 18px 14px 18px 14px;
+  background: var(--ae-surface-high);
+}
+.ar-glyph { width: 46px; height: 46px; flex: none; display: flex; align-items: center; justify-content: center; }
+.ar-glyph-text { font-size: 28px; color: var(--ae-primary); }
+.ar-body { min-width: 0; }
+.ar-body h3 { margin: 0 0 3px; font-size: 13px; font-weight: 600; letter-spacing: 1.5px; }
+.ar-body h3 small { font-size: 10px; color: var(--ae-on-surface-variant); font-weight: 400; }
+.ar-verse { margin: 0 0 5px; font-size: 11px; letter-spacing: 1.5px; color: var(--ae-primary); }
+.ar-lore { margin: 0 0 6px; font-size: 11px; line-height: 1.75; color: var(--ae-on-surface-variant); }
+.ar-tag { display: inline-block; padding: 2px 8px; border: 1px solid var(--ae-outline-variant);
+  border-radius: 8px; font-size: 10px; color: var(--ae-tertiary); }
+.ar-card-sm { padding: 9px 12px; }
+.ar-upgrid, .ar-objgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+.ar-up, .ar-obj { padding: 9px 11px; border: 1px solid var(--ae-outline-variant);
+  border-radius: 12px; background: var(--ae-surface-high); display: flex; flex-direction: column; gap: 3px; }
+.ar-up b, .ar-obj b { font-size: 11px; color: var(--ae-primary); font-weight: 600; letter-spacing: 1px; }
+.ar-up span, .ar-obj span { font-size: 11px; color: var(--ae-on-surface); }
+.ar-up small, .ar-obj small { font-size: 10px; line-height: 1.5; color: var(--ae-on-surface-variant); }
+
+@media (max-width: 700px) {
+  #indicator { width: 34px; height: 34px; }
+  .gauge-objective { min-width: 104px; }
+  .ar-dialog { max-height: 92vh; }
+  .ar-card { gap: 9px; padding: 10px; }
+  .ar-glyph { width: 34px; height: 34px; }
+  .ar-glyph svg { width: 34px; height: 34px; }
+  .ar-scroll { padding: 12px; }
+  .ar-head, .ar-tabs, .ar-foot { padding-left: 12px; padding-right: 12px; }
+}
