@@ -170,3 +170,14 @@ EdgeEffect 上限 ≈+5.7% 且无 translate、静止收敛清空 transform、减
   而「明灭一次恰需七秒」等氛围句无直接数值对应，不强行解释成功能。
 - 校验脚本 `check_abyss_doc.py` 从运行时读取 `window.SPECS` / `window.CFG`
   逐项比对文档数值与表规模，40 项 ALL PASS。
+
+## 档案区字阶归一（2026-12-19 阶段 7）
+
+`css/components.css` 的 `.ar-*` 档案区原有 13 处硬编码 `font-size` 像素值，
+现全部收敛到 `css/style.css` 既有的 `--fs-*` 字阶 tokens
+（micro 10 / small 11 / body 12 / lead 13 / title 17），并新增 `--fs-glyph: 28px`
+承接档案字形；其它组件层与响应式覆盖不动。
+
+归一为纯变量替换，**所有计算样式与改前逐项一致**：
+`check_type_scale.py` 在 390 / 1280 两档 × 档案四页共 8 组计算样式比对全等，
+截图仅剩动态相位噪声（潮汐环 / 呼吸相位逐帧变化，<100 像素），17 项 ALL PASS。

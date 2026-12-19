@@ -77,15 +77,15 @@
   background: var(--ae-surface-low); color: var(--ae-on-surface);
 }
 .ar-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 10px; }
-.ar-head h2 { margin: 0; font-size: 17px; letter-spacing: 4px; font-weight: 600; }
+.ar-head h2 { margin: 0; font-size: var(--fs-title); letter-spacing: 4px; font-weight: 600; }
 .ar-tabs { padding: 0 18px 10px; border-bottom: 1px solid var(--ae-outline-variant); }
 .ar-scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 14px 18px 18px; }
 .ar-content { display: flex; flex-direction: column; gap: 10px; }
 .ar-foot { padding: 10px 18px; border-top: 1px solid var(--ae-outline-variant);
-  font-size: 10px; letter-spacing: .06em; color: var(--ae-on-surface-variant); }
-.ar-intro { margin: 0 0 4px; font-size: 12px; line-height: 1.7; letter-spacing: .5px;
+  font-size: var(--fs-micro); letter-spacing: .06em; color: var(--ae-on-surface-variant); }
+.ar-intro { margin: 0 0 4px; font-size: var(--fs-body); line-height: 1.7; letter-spacing: .5px;
   color: var(--ae-on-surface-variant); }
-.ar-sub { margin: 12px 0 2px; font-size: 12px; letter-spacing: 2px; color: var(--ae-primary); font-weight: 600; }
+.ar-sub { margin: 12px 0 2px; font-size: var(--fs-body); letter-spacing: 2px; color: var(--ae-primary); font-weight: 600; }
 
 /* AospCard 语义 + 真源形状徽记 */
 .ar-card {
@@ -94,21 +94,21 @@
   background: var(--ae-surface-high);
 }
 .ar-glyph { width: 46px; height: 46px; flex: none; display: flex; align-items: center; justify-content: center; }
-.ar-glyph-text { font-size: 28px; color: var(--ae-primary); }
+.ar-glyph-text { font-size: var(--fs-glyph); color: var(--ae-primary); }
 .ar-body { min-width: 0; }
-.ar-body h3 { margin: 0 0 3px; font-size: 13px; font-weight: 600; letter-spacing: 1.5px; }
-.ar-body h3 small { font-size: 10px; color: var(--ae-on-surface-variant); font-weight: 400; }
-.ar-verse { margin: 0 0 5px; font-size: 11px; letter-spacing: 1.5px; color: var(--ae-primary); }
-.ar-lore { margin: 0 0 6px; font-size: 11px; line-height: 1.75; color: var(--ae-on-surface-variant); }
+.ar-body h3 { margin: 0 0 3px; font-size: var(--fs-lead); font-weight: 600; letter-spacing: 1.5px; }
+.ar-body h3 small { font-size: var(--fs-micro); color: var(--ae-on-surface-variant); font-weight: 400; }
+.ar-verse { margin: 0 0 5px; font-size: var(--fs-small); letter-spacing: 1.5px; color: var(--ae-primary); }
+.ar-lore { margin: 0 0 6px; font-size: var(--fs-small); line-height: 1.75; color: var(--ae-on-surface-variant); }
 .ar-tag { display: inline-block; padding: 2px 8px; border: 1px solid var(--ae-outline-variant);
-  border-radius: 8px; font-size: 10px; color: var(--ae-tertiary); }
+  border-radius: 8px; font-size: var(--fs-micro); color: var(--ae-tertiary); }
 .ar-card-sm { padding: 9px 12px; }
 .ar-upgrid, .ar-objgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
 .ar-up, .ar-obj { padding: 9px 11px; border: 1px solid var(--ae-outline-variant);
   border-radius: 12px; background: var(--ae-surface-high); display: flex; flex-direction: column; gap: 3px; }
-.ar-up b, .ar-obj b { font-size: 11px; color: var(--ae-primary); font-weight: 600; letter-spacing: 1px; }
-.ar-up span, .ar-obj span { font-size: 11px; color: var(--ae-on-surface); }
-.ar-up small, .ar-obj small { font-size: 10px; line-height: 1.5; color: var(--ae-on-surface-variant); }
+.ar-up b, .ar-obj b { font-size: var(--fs-small); color: var(--ae-primary); font-weight: 600; letter-spacing: 1px; }
+.ar-up span, .ar-obj span { font-size: var(--fs-small); color: var(--ae-on-surface); }
+.ar-up small, .ar-obj small { font-size: var(--fs-micro); line-height: 1.5; color: var(--ae-on-surface-variant); }
 
 @media (max-width: 700px) {
   .gauge-objective { min-width: 104px; }

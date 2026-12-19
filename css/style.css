@@ -24,7 +24,7 @@
   --sp-6: 24px; --sp-8: 32px; --sp-12: 48px;
   /* —— 字阶与字距 —— */
   --fs-micro: 10px; --fs-small: 11px; --fs-body: 12px;
-  --fs-lead: 13px; --fs-title: 17px; --fs-display: 30px;
+  --fs-lead: 13px; --fs-title: 17px; --fs-display: 30px; --fs-glyph: 28px;
   --ls-wide: 3px; --ls-brand: 8px;
   /* —— 形状与层级 —— */
   --r-sm: 8px; --r-md: 12px; --r-lg: 14px; --r-xl: 18px;
