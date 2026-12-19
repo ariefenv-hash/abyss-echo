@@ -1,11 +1,11 @@
 /* ============================================================
  * 回声档案 - AospDialog / AospTabs / AospCard 语义 + AospEdge 触底拉伸
- * 矢量徽记全部取自 MDC MaterialShapes 真源 72 点形状（js/shapes.js），
- * 不是自造几何；文案属 D 层叙事，不进 AOSP 基准。
+ * 每枚徽记是对应对象的专属语义矢量（js/badges.js），不再复用加载形变形状序列；
+ * 文案属 D 层叙事，不进 AOSP 基准。
  * ============================================================ */
 (function () {
   'use strict';
-  var SPECS = window.SPECS, S = window.Shapes;
+  var SPECS = window.SPECS, B = window.Badges;
   var TABS = [
     { id: 'biome', name: '深度带' },
     { id: 'predator', name: '盲眼者' },
@@ -14,32 +14,19 @@
   ];
   var layer = null, scrollEl = null, contentEl = null, edge = null, tab = 'biome';
 
-  function shapeD(id) {
-    /* 静态徽记不旋转，用真源 shapePath 的默认 radius=44 让形状饱满；
-     * HUD 指示器要旋转，仍用 50*SHAPE_SCALE 保证不裁剪。 */
-    var pts = S.SHAPES[id] || S.SHAPES.oval, R = 44, out = [];
-    for (var i = 0; i < pts.length; i++) {
-      var x = (50 + pts[i][0] * R).toFixed(2);
-      var y = (50 + pts[i][1] * R).toFixed(2);
-      out.push((i ? 'L' : 'M') + x + ' ' + y);
-    }
-    return out.join(' ') + 'Z';
-  }
-  function glyphSVG(id, color, size) {
-    return '<svg viewBox="0 0 100 100" width="' + (size || 46) + '" height="' + (size || 46) +
-      '" aria-hidden="true"><path d="' + shapeD(id) + '" fill="' + color + '"/></svg>';
-  }
+  function shapeD(id) { return B.path(id); }
+  function glyphSVG(id, color, size) { return B.svg(id, color, size); }
   function P() { return window.AETheme ? window.AETheme.palette() : null; }
 
   function card(html, cls) { return '<article class="ar-card ' + (cls || '') + '">' + html + '</article>'; }
 
   function renderBiome() {
-    var p = P(), seq = S.SEQUENCE;
+    var p = P();
     return '<p class="ar-intro">' + SPECS.LORE.archiveIntro + '</p>' +
       SPECS.BIOME_TABLE.map(function (b, i) {
         var l = SPECS.LORE[b.id] || { title: b.name, verse: b.verse, lore: b.desc };
         var col = i % 2 ? (p ? p.tertiary : '#B8C6EA') : (p ? p.primary : '#81D3DF');
-        return card('<div class="ar-glyph">' + glyphSVG(seq[i % seq.length], col) + '</div>' +
+        return card('<div class="ar-glyph">' + glyphSVG(b.id, col) + '</div>' +
           '<div class="ar-body"><h3>' + l.title + '</h3><p class="ar-verse">' + l.verse + '</p>' +
           '<p class="ar-lore">' + l.lore + '</p><span class="ar-tag">' + b.desc + '</span></div>');
       }).join('');
@@ -49,7 +36,7 @@
     return '<p class="ar-intro">它们生来无目。彼此之别，不在望得有多远，而在“怎么听”。</p>' +
       SPECS.PREDATOR_TYPES.map(function (m, i) {
         var col = m.color || (p ? p.error : '#FFB4AB');
-        return card('<div class="ar-glyph">' + glyphSVG(i === 3 ? 'oval' : S.SEQUENCE[(i + 2) % S.SEQUENCE.length], col) + '</div>' +
+        return card('<div class="ar-glyph">' + glyphSVG(m.id, col) + '</div>' +
           '<div class="ar-body"><h3>' + m.name + '</h3><p class="ar-verse">' + (m.glyph || '') + ' · ' + m.desc + '</p>' +
           '<p class="ar-lore">' + (SPECS.LORE.predators[m.id] || '') + '</p>' +
           '<span class="ar-tag">听觉灵敏 ×' + m.pingMul.toFixed(1) + ' · 游速 ×' + m.speedMul.toFixed(2) + '</span></div>');
@@ -74,7 +61,7 @@
     return '<p class="ar-intro">每一件改造，都只改“你怎么听”。</p>' + waves + objs + ups;
   }
   function renderMechanics() {
-    var p = P(), seq = S.SEQUENCE;
+    var p = P();
     var phases = '<h4 class="ar-sub">潮汐四相 · 每 24 秒</h4><div class="ar-upgrid">' +
       SPECS.TIDE_PHASES.map(function (t, i) {
         return '<div class="ar-up"><b>' + t.glyph + ' ' + t.name + '</b><span>' + t.hint +
@@ -83,7 +70,7 @@
     var mechs = '<h4 class="ar-sub">值守五则</h4>' +
       SPECS.MECHANICS.map(function (m, i) {
         var col = i % 2 ? (p ? p.tertiary : '#B8C6EA') : (p ? p.primary : '#81D3DF');
-        return card('<div class="ar-glyph">' + glyphSVG(seq[(i + 1) % seq.length], col) + '</div>' +
+        return card('<div class="ar-glyph">' + glyphSVG(m.id, col) + '</div>' +
           '<div class="ar-body"><h3>' + m.name + (m.key ? ' <small>' + m.key + '</small>' : '') +
           '</h3><p class="ar-verse">' + m.verse + '</p><p class="ar-lore">' + m.lore +
           '</p><span class="ar-tag">' + m.hint + '</span></div>');
@@ -127,7 +114,7 @@
       '<div class="ar-head"><h2>回声档案</h2><button class="ae-close" id="ar-close" aria-label="关闭">×</button></div>' +
       '<div class="ae-tabs ar-tabs" id="ar-tabs" role="tablist" aria-label="档案分页"></div>' +
       '<div class="ar-scroll" id="ar-scroll"><div class="ar-content" id="ar-content"></div></div>' +
-      '<div class="ar-foot">AOSP17 真源形状徽记 · M3E 组件 · EdgeEffect 触底拉伸</div>' +
+      '<div class="ar-foot">配色基于 AOSP17 动态色</div>' +
       '</div>';
     document.body.appendChild(layer);
     scrollEl = layer.querySelector('#ar-scroll');
