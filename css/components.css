@@ -61,7 +61,6 @@
  * ============================================================ */
 .gauge-objective { min-width: 132px; display: flex; flex-direction: column; }
 .gauge-objective .g-value { font-size: 12px; color: var(--ae-tertiary); font-variant-numeric: tabular-nums; }
-#indicator { position: absolute; right: 6px; top: 4px; width: 44px; height: 44px; pointer-events: none; }
 .gauge-objective { position: relative; }
 
 /* AospDialog：居中模态 + 圆角容器 */
@@ -112,7 +111,6 @@
 .ar-up small, .ar-obj small { font-size: 10px; line-height: 1.5; color: var(--ae-on-surface-variant); }
 
 @media (max-width: 700px) {
-  #indicator { width: 34px; height: 34px; }
   .gauge-objective { min-width: 104px; }
   .ar-dialog { max-height: 92vh; }
   .ar-card { gap: 9px; padding: 10px; }

@@ -50,7 +50,7 @@
 
 - **真源形变组件**：`js/shapes.js` 逐值取自 `MaterialShapes.ts`（MDC `MaterialShapes.java` / AndroidX `RoundedPolygon`），
   7 形状 × 72 点统一角度网格，`spring(200, 0.6)` 数值积分、650ms 换形、`progress×90 + rotationTarget + 360°/4666ms` 全局旋转、
-  `calculateShapeScaleFactor × 38/48`。HUD 的“回声处理中”指示器与档案徽记都用它，不是自造几何。
+  `calculateShapeScaleFactor × 38/48`。形状真源只供档案徽记与仪表字形取形；加载指示器不挂常驻 HUD，不是自造几何。
 - **目标类型表**：`collect` 拾取回声 / `silent` 静默穿越（发声使信标熄灭 3 秒）/ `survive` 屏息待潮（24 秒后信标激活），按层与种子抽取。
 - **回声档案**：`AospDialog` / `AospTabs` / `AospCard` 语义，三页（深度带 / 盲眼者 / 波型与改造），
   6 条深度带 verse + lore、4 类掠食者小传、4 波型与 12 改造图鉴；滚动接 `AOSP17 EdgeEffect` TYPE_STRETCH 触底拉伸。
@@ -140,3 +140,10 @@ EdgeEffect 上限 ≈+5.7% 且无 translate、静止收敛清空 transform、减
 - 内容：全部 `js/specs.js`（波型 / 噪音 / 生态 / 升级 / 掠食者）
 - 外观：主题面板（右上“◐ 主题”），或 `theme/abyss-theme.js` 的默认偏好
 - 机制：`js/config.js` 的 R4 常量与 `js/specs.js` 的 `TIDE_PHASES` / `MECHANICS`
+
+## 统一修复与形变归位（2026-12-19）
+
+- 滑块补回 AOSP `active track` 填充块：与 inactive 轨道按 6dp 断隙分裂，外角 8 / 内角 2，
+  尾端 4dp stop indicator 在满值或碰撞时隐去；纯色分层、无渐变。
+- 开关勾叉改官方矢量、关闭态贴左 2dp、状态层 40×40 同心；主题面板新增三色/四色拼盘查看态。
+- 移除「本层目标」仪表里的常驻 LoadingIndicator：加载形变只用于真正加载，本项目无等待态。

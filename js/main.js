@@ -11,11 +11,6 @@
   var upgradeLayer = $('upgrade-layer'), upgradeCards = $('upgrade-cards');
   var R = window.Renderer.create(canvas, minimap);
 
-  var indCanvas = $('indicator');
-  var indCtx = indCanvas.getContext('2d');
-  var indDpr = Math.min(2, window.devicePixelRatio || 1);
-  indCanvas.width = Math.round(48 * indDpr); indCanvas.height = Math.round(48 * indDpr);
-  var indicator = window.Shapes.createIndicator();
 
   var G = window.Game.create({
     onOver: function () { showGameOver(); },
@@ -364,13 +359,6 @@
     var guard = 0;
     while (acc >= STEP && guard++ < 5) { syncKeys(); window.Game.update(G, STEP, input); acc -= STEP; }
     window.Renderer.render(R, G, input);
-    /* AOSP LoadingIndicator 真源形变：spring(200,0.6) 数值积分 + 650ms 换形 */
-    window.Shapes.stepIndicator(indicator, Math.min(0.05, dt / 1000));
-    indCtx.setTransform(indDpr, 0, 0, indDpr, 0, 0);
-    indCtx.clearRect(0, 0, 48, 48);
-    var pal = window.AETheme ? window.AETheme.palette() : null;
-    window.Shapes.drawIndicator(indCtx, indicator, 24, 24, 44,
-      pal ? pal.primary : '#81D3DF', !!(window.AETheme && window.AETheme.prefs().reduceMotion));
     updateHud();
     /* 音频随潮汐相位缓慢变闷/变亮，节流到每 240ms 一次 */
     tideAudioT += dt;
@@ -381,7 +369,7 @@
   /* 开发者句柄：便于控制台核对状态、复现与自动化验证 */
   window.AB = { G: G, R: R, input: input, selectSonar: selectSonar,
     startDaily: startDaily, restart: restart, currentCode: currentCode, copyCode: copyCode,
-    indicator: indicator, Archive: window.Archive, Shapes: window.Shapes };
+    Archive: window.Archive, Shapes: window.Shapes };
   /* 仪表矢量：每个 gauge 的标签左侧注入同一套 24×24 字形 */
   document.querySelectorAll('#hud .gauge[data-icon]').forEach(function (g) {
     var lab = g.querySelector('.g-label');
