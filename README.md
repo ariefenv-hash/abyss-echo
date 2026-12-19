@@ -155,3 +155,18 @@ EdgeEffect 上限 ≈+5.7% 且无 translate、静止收敛清空 transform、减
   不再复用 `MaterialShapes` 的 LoadingIndicator 7 形状序列。
 - 同一份 path 同时供 `<svg>` 与 canvas `Path2D`，颜色一律由 theme palette 传入，无写死色、无渐变；
   档案 foot 收敛为单项说明。
+
+## 项目详情：文案 ↔ 真实功能设计（2026-12-19 阶段 6）
+
+新增 [`docs/项目详情_文案与功能设计对照.md`](docs/项目详情_文案与功能设计对照.md)：
+把玩家看到的 217 条文案（15 组，见自用《内部文案总表》）逐组对应到真实实现——
+八张冻结表、`CFG` 常量、`js/game.js` 状态机与各 `step*` 触发条件。
+
+- 精确功能描述都给出可定位锚点：波型 4 条的 `maxR/aiRadius/audible` 等数值、
+  深度带 6 条的 `noiseMul/decayMul/oxygen`、升级 12 条的乘数、机制五则的
+  `TIDE_MS 24000` / `MONOLITH_DIM_MS 4000` / `PASSIVE_WINDOW_MS 2500` 等。
+- 叙事层与功能层的边界如实区分：共振腔「隔着四百二十毫秒」对应 `js/sonar.js` 的
+  `delayMs: 420`、利维坦「每下潜五重水层」对应 `CFG.BOSS_EVERY=5`；
+  而「明灭一次恰需七秒」等氛围句无直接数值对应，不强行解释成功能。
+- 校验脚本 `check_abyss_doc.py` 从运行时读取 `window.SPECS` / `window.CFG`
+  逐项比对文档数值与表规模，40 项 ALL PASS。
