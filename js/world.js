@@ -128,6 +128,36 @@
     world.monsterTiles = spawns;
     world.isBoss = isBoss;
 
+    /* R4 探索点：声纹碑按最远距散布，琥珀电池仅沉船带；同种子可复现。
+     * 使用独立的 fork，避免影响既有 core/monster 的随机序列。 */
+    var relic = rng.fork('relic/l' + level);
+    var occupied = cores.concat([maxCell, start]);
+    var relicPool = [];
+    for (var rp = 0; rp < openTiles.length; rp++) {
+      var rt = openTiles[rp], rd = dist[rt.r * W + rt.c];
+      if (rd < 0 || rd < maxDist * 0.32) continue;
+      var far = true;
+      for (var oi = 0; oi < occupied.length; oi++)
+        if (U.hyp(rt.c - occupied[oi].c, rt.r - occupied[oi].r) < 7) { far = false; break; }
+      if (far) relicPool.push(rt);
+    }
+    var monoliths = [];
+    for (var mo = 0; mo < CFG.MONOLITH_COUNT && relicPool.length; mo++) {
+      var pick = relicPool.splice(relic.int(0, relicPool.length - 1), 1)[0];
+      monoliths.push({ c: pick.c, r: pick.r, phase: relic.next() * Math.PI * 2 });
+      occupied.push(pick);
+    }
+    world.monolithTiles = monoliths;
+    var batteries = [];
+    if (biome.id === 'wreck') {
+      var bPool = relicPool.slice();
+      for (var bt = 0; bt < CFG.BATTERY_COUNT && bPool.length; bt++) {
+        var bp = bPool.splice(relic.int(0, bPool.length - 1), 1)[0];
+        batteries.push({ c: bp.c, r: bp.r, phase: relic.next() * Math.PI * 2 });
+      }
+    }
+    world.batteryTiles = batteries;
+
     world.pxW = W * T; world.pxH = H * T;
     world.startPx = { x: (start.c + 0.5) * T, y: (start.r + 0.5) * T };
     world.startTile = start;

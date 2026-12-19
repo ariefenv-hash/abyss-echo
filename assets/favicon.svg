@@ -1,2 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><rect width="64" height="64" rx="14" fill="#04070d"/><circle cx="32" cy="32" r="12" fill="none" stroke="#5ACCBE" stroke-width="1.6" opacity="0.9"/><circle cx="32" cy="32" r="19" fill="none" stroke="#96F6E2" stroke-width="1.4" opacity="0.65"/><circle cx="32" cy="32" r="26" fill="none" stroke="#5ACCBE" stroke-width="1.2" opacity="0.4"/><path d="M32 6 A26 26 0 0 1 58 32" fill="none" stroke="#96F6E2" stroke-width="2.6" stroke-linecap="round"/><g transform="translate(31,31) rotate(-24) scale(0.95)"><path d="M11.853 0 C11.853 -4.418 8.374 -8 4.083 -8 L-5.5 -8 C-6.328 -8 -7 -7.328 -7 -6.5 C-7 -5.672 -6.328 -5 -5.5 -5 L-2.917 -5 C-1.26 -5 0.083 -3.657 0.083 -2 L0.083 2 C0.083 3.657 -1.26 5 -2.917 5 L-5.5 5 C-6.328 5 -7 5.672 -7 6.5 C-7 7.328 -6.328 8 -5.5 8 L4.083 8 C8.374 8 11.853 4.418 11.853 0 Z" fill="#D9F7FF"/></g><path d="M50 12 L53 16 L50 20 L47 16 Z" fill="#FF6B7D"/><path d="M13 47 L16 50 L13 53 L10 50 Z" fill="#FFD08A"/></svg>
+<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="深渊回声：声波环中的潜航器">
+  <rect width="64" height="64" rx="14" fill="#04070d"/>
+  <!-- 等深线：三条同心细环，纯色分层 -->
+  <circle cx="32" cy="32" r="8" fill="none" stroke="#96F6E2" stroke-width="1" opacity="0.28"/>
+  <circle cx="32" cy="32" r="12" fill="none" stroke="#5ACCBE" stroke-width="1.6" opacity="0.9"/>
+  <circle cx="32" cy="32" r="19" fill="none" stroke="#96F6E2" stroke-width="1.4" opacity="0.65"/>
+  <circle cx="32" cy="32" r="26" fill="none" stroke="#5ACCBE" stroke-width="1.2" opacity="0.4"/>
+  <!-- 外圈刻度：12 道短线，仪表感 -->
+  <path d="M32 3 L32 6 M32 58 L32 61 M3 32 L6 32 M58 32 L61 32
+           M46 8 L48 6 M18 56 L16 58 M56 46 L58 48 M8 18 L6 16
+           M52.5 11.5 L54.5 9.5 M11.5 52.5 L9.5 54.5" fill="none" stroke="#5ACCBE" stroke-width="1.2" opacity="0.5"/>
+  <!-- 声呐扫过的一段弧 -->
+  <path d="M32 6 A26 26 0 0 1 58 32" fill="none" stroke="#96F6E2" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M32 13 A19 19 0 0 0 13 32" fill="none" stroke="#5ACCBE" stroke-width="1.6" opacity="0.55" stroke-linecap="round"/>
+  <!-- 声呐扇区射线 -->
+  <path d="M32 32 L51 14 M32 32 L54 26" fill="none" stroke="#96F6E2" stroke-width="0.9" opacity="0.32"/>
+  <!-- 官方 landroid 飞船 -->
+  <g transform="translate(31,31) rotate(-24) scale(0.95)">
+    <path d="M11.853 0 C11.853 -4.418 8.374 -8 4.083 -8 L-5.5 -8 C-6.328 -8 -7 -7.328 -7 -6.5 C-7 -5.672 -6.328 -5 -5.5 -5 L-2.917 -5 C-1.26 -5 0.083 -3.657 0.083 -2 L0.083 2 C0.083 3.657 -1.26 5 -2.917 5 L-5.5 5 C-6.328 5 -7 5.672 -7 6.5 C-7 7.328 -6.328 8 -5.5 8 L4.083 8 C8.374 8 11.853 4.418 11.853 0 Z" fill="#D9F7FF"/>
+    <path d="M-7 -6.5 l-3.5 0 l-1 -2 l 0 4 l 1 -2 Z M-7 6.5 l-3.5 0 l-1 -2 l 0 4 l 1 -2 Z" fill="#D9F7FF" opacity="0.8"/>
+  </g>
+  <!-- 盲眼掠食者与琥珀核心 -->
+  <path d="M50 12 L53 16 L50 20 L47 16 Z" fill="#FF6B7D"/>
+  <path d="M49 15 L51 15 M49 17 L51 17" fill="none" stroke="#04070d" stroke-width="0.8" opacity="0.6"/>
+  <path d="M13 47 L16 50 L13 53 L10 50 Z" fill="#FFD08A"/>
+  <!-- 声纹碑小字 -->
+  <path d="M46 45 L49 47 L49 51 L46 53 L43 51 L43 47 Z M44 48 Q46.5 46.8 48 48 M44 50 Q46.5 48.8 48 50"
+        fill="none" stroke="#96F6E2" stroke-width="0.7" opacity="0.7"/>
+</svg>

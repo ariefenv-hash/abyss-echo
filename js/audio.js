@@ -6,7 +6,7 @@
 (function () {
   'use strict';
 
-  var ctx = null, muted = false, droneOn = false, pingBus = null, master = null, verb = null;
+  var ctx = null, muted = false, droneOn = false, pingBus = null, master = null, verb = null, seaLP = null;
   try { muted = window.localStorage.getItem('abyss.muted') === '1'; } catch (e) {}
 
   function ensure() {
@@ -17,7 +17,10 @@
       master = ctx.createGain(); master.gain.value = 0.85;
       var limiter = ctx.createDynamicsCompressor();
       limiter.threshold.value = -10; limiter.ratio.value = 12; limiter.attack.value = 0.003;
-      master.connect(limiter); limiter.connect(ctx.destination);
+      /* 潮汐低通：满潮清亮、枯潮沉闷，让声音与海的节律同源 */
+      seaLP = ctx.createBiquadFilter(); seaLP.type = 'lowpass'; seaLP.frequency.value = 2600;
+      seaLP.Q.value = 0.4;
+      master.connect(seaLP); seaLP.connect(limiter); limiter.connect(ctx.destination);
 
       /* 代码生成双声道衰减噪声 IR（无外部文件） */
       verb = ctx.createConvolver();
@@ -145,6 +148,12 @@
       return muted;
     },
     setVolume: function (v) { var c = ensure(); if (c && master) master.gain.value = Math.max(0, Math.min(1, v)); },
+    /* 由主循环按潮汐相位调用：0.85（枯潮）→ 1.20（满潮） */
+    tide: function (v) {
+      if (!seaLP || !ctx) return;
+      var f = 1200 + (Math.max(0.85, Math.min(1.2, v)) - 0.85) / 0.35 * 2600;
+      seaLP.frequency.setTargetAtTime(f, ctx.currentTime, 0.25);
+    },
     suspend: function () { if (ctx && ctx.state === 'running') ctx.suspend(); },
     resume: function () { if (ctx && ctx.state === 'suspended') ctx.resume(); },
     emit: emit,

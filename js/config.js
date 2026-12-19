@@ -75,7 +75,25 @@
     BOSS_EVERY: 5,               // 每 5 层出现利维坦
     FIELD_RECALC_MS: 500,        // 噪音场重算节流
     RETREAT_MS: 25000,           // 咬中后回巢冷却（调研报告 §二 / Deepglow）
-    MONSTER_TYPES_MAX: 7
+    MONSTER_TYPES_MAX: 7,
+
+    // —— R4 机制层：潮汐 / 屏息 / 声纹碑 / 琥珀电池 / 回声方位线 ——
+    TIDE_MS: 24000,              // 潮汐一周期；四相各 6 秒
+    TIDE_NOISE_MIN: 0.85,        // 枯潮时噪音传播系数
+    TIDE_NOISE_MAX: 1.20,        // 满潮时噪音传播系数
+    BREATH_MAX: 3.2,             // 屏息储量（秒）
+    BREATH_REGEN: 1.6,           // 松开后恢复倍率
+    BREATH_OXY_MUL: 1.8,         // 屏息时氧气代价
+    BREATH_ENERGY_MUL: 1.5,      // 屏息时能量回充
+    BREATH_PASSIVE_MUL: 1.5,     // 屏息时被动监听范围倍率
+    MONOLITH_COUNT: 3,           // 每层声纹碑数
+    MONOLITH_REVEAL_R: 230,      // 被动监听显形半径
+    MONOLITH_PICK_R: 24,         // 拓印拾取半径
+    MONOLITH_DIM_MS: 4000,       // 主动声呐令碑隐灭时长
+    MONOLITH_ENERGY: 35, MONOLITH_OXY: 25,
+    BATTERY_COUNT: 2, BATTERY_ENERGY: 20, BATTERY_OXY: 35,
+    PASSIVE_WINDOW_MS: 2500,     // 回声方位线持续
+    PASSIVE_LINE_R: 520, PASSIVE_LINE_MAX: 3
   };
   /* 竖屏逻辑视口：手机端把 920×600 横屏比例换成更贴合竖屏的 620×760。
    * 世界坐标、相机 clamp、摇杆坐标域、toCanvasXY 全部按 CFG.VIEW_W/H 推导，

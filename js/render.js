@@ -42,9 +42,12 @@
     }
     ctx.save(); ctx.translate(-cam.x + shx, -cam.y + shy);
 
+    drawGrid(ctx, cam, p);
     drawTiles(ctx, world, s, cam, p, G);
     drawNoiseZones(ctx, s, p);
-    drawRings(ctx, s, p);
+    drawRings(ctx, s, p, G);
+    drawBearings(ctx, G, p);
+    drawRelics(ctx, G, p);
     drawHatch(ctx, G, p);
     drawCores(ctx, G, p);
     drawMonsters(ctx, G, p);
@@ -52,6 +55,8 @@
     window.FX.draw(ctx, cam, p);
     ctx.restore();
     drawVignette(R, ctx, G, p);
+    drawTideCompass(ctx, G, p);
+    drawFrameTicks(ctx, G, p);
     if (input && input.joy.active) drawJoystick(ctx, input.joy, p);
     drawMinimap(R, G, p);
   }
@@ -98,7 +103,40 @@
         ctx.beginPath(); ctx.moveTo(x + 3, y + T / 2); ctx.lineTo(x + T - 3, y + T / 2); ctx.stroke();
       }
     }
+    /* 岩壁矢量剖面：斜线刻痕 + 亮边，让岩石质感不靠位图也不靠渐变 */
     ctx.globalAlpha = 1;
+    if (p) {
+      ctx.save();
+      ctx.strokeStyle = rgba(p.rock, 0.30); ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (var hr = r0; hr <= r1; hr++) for (var hc = c0; hc <= c1; hc++) {
+        var hi = hr * W + hc;
+        if (s.light[hi] < 0.28) continue;
+        if (world.grid[hi] !== SPECS.TILES.ROCK) continue;
+        var hx = hc * T, hy = hr * T;
+        ctx.moveTo(hx + 3, hy + T - 5); ctx.lineTo(hx + T - 5, hy + 3);
+        if (!world.isRock(hc, hr - 1)) { ctx.moveTo(hx, hy + 1); ctx.lineTo(hx + T, hy + 1); }
+      }
+      ctx.stroke(); ctx.restore();
+    }
+  }
+
+  /* 声呐台矢量网格：与相机对齐的 1px 细线，透明度极低，只作质感底 */
+  function drawGrid(ctx, cam, p) {
+    if (!p) return;
+    var step = T * 2, ox = -(cam.x % step), oy = -(cam.y % step);
+    ctx.save();
+    ctx.strokeStyle = rgba(p.wave, 0.035); ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (var x = ox; x < VIEW_W + step; x += step) { ctx.moveTo(x, 0); ctx.lineTo(x, VIEW_H); }
+    for (var y = oy; y < VIEW_H + step; y += step) { ctx.moveTo(0, y); ctx.lineTo(VIEW_W, y); }
+    ctx.stroke();
+    ctx.strokeStyle = rgba(p.wave, 0.06);
+    ctx.beginPath();
+    var bx = -(cam.x % (step * 4)), by = -(cam.y % (step * 4));
+    for (x = bx; x < VIEW_W + step * 4; x += step * 4) { ctx.moveTo(x, 0); ctx.lineTo(x, VIEW_H); }
+    for (y = by; y < VIEW_H + step * 4; y += step * 4) { ctx.moveTo(0, y); ctx.lineTo(VIEW_W, y); }
+    ctx.stroke(); ctx.restore();
   }
 
   /* 噪音可听半径：虚线环，把“声音即危险”画出来 */
@@ -117,7 +155,7 @@
     }
   }
 
-  function drawRings(ctx, s, p) {
+  function drawRings(ctx, s, p, G) {
     var col = p ? p.wave : '#96F6E2', col2 = p ? p.wave2 : '#5ACCBE';
     for (var k = 0; k < s.rings.length; k++) {
       var ring = s.rings[k];
@@ -143,6 +181,97 @@
         ring.angle - ring.angular / 2, ring.angle + ring.angular / 2);
       else ctx.arc(ring.x, ring.y, Math.max(1, ring.r * 0.88), 0, Math.PI * 2);
       ctx.stroke();
+      /* 扇区刻度：每隔 15° 一道短刻线，把「波型」画成可读的仪表 */
+      if (ring.kind === 'ping' && ring.r > 60) {
+        ctx.strokeStyle = rgba(col, a * 0.4); ctx.lineWidth = 1;
+        ctx.beginPath();
+        var a0 = ring.angle - ring.angular / 2, span = ring.angular;
+        for (var ti = 0; ti <= 12; ti++) {
+          var ta = a0 + span * ti / 12, ri = ring.r;
+          ctx.moveTo(ring.x + Math.cos(ta) * (ri - (ti % 3 === 0 ? 9 : 5)),
+                     ring.y + Math.sin(ta) * (ri - (ti % 3 === 0 ? 9 : 5)));
+          ctx.lineTo(ring.x + Math.cos(ta) * ri, ring.y + Math.sin(ta) * ri);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  /* 回声方位线：被动监听后的 2.5 秒，把最近三处声源描成细虚线 */
+  function drawBearings(ctx, G, p) {
+    if (!G.passiveT || !p || !G.player) return;
+    var pl = G.player, c = p ? p.predator : '#FF6B7D', lim = CFG.PASSIVE_LINE_R;
+    var cand = [];
+    for (var i = 0; i < G.monsters.length; i++) {
+      var m = G.monsters[i], d = U.hyp(m.x - pl.x, m.y - pl.y);
+      if (d < lim) cand.push({ x: m.x, y: m.y, d: d });
+    }
+    cand.sort(function (a, b) { return a.d - b.d; });
+    cand = cand.slice(0, CFG.PASSIVE_LINE_MAX);
+    var fade = Math.min(1, G.passiveT / 600);
+    ctx.save();
+    ctx.setLineDash([3, 7]); ctx.lineWidth = 1.2;
+    ctx.strokeStyle = rgba(c, 0.42 * fade);
+    for (var j = 0; j < cand.length; j++) {
+      var q = cand[j], a = Math.atan2(q.y - pl.y, q.x - pl.x);
+      var L = Math.min(190, q.d * 0.72);
+      ctx.beginPath();
+      ctx.moveTo(pl.x + Math.cos(a) * 16, pl.y + Math.sin(a) * 16);
+      ctx.lineTo(pl.x + Math.cos(a) * L, pl.y + Math.sin(a) * L);
+      ctx.stroke();
+      ctx.save(); ctx.setLineDash([]);
+      ctx.translate(pl.x + Math.cos(a) * L, pl.y + Math.sin(a) * L); ctx.rotate(Math.PI / 4);
+      ctx.strokeStyle = rgba(c, 0.7 * fade);
+      ctx.strokeRect(-3.2, -3.2, 6.4, 6.4);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  /* 声纹碑与琥珀电池：矢量六边碑 / 电池壳 + 声纹弧，显形度驱动 */
+  function drawRelics(ctx, G, p) {
+    if (!G.monoliths) return;
+    var wave = p ? p.wave2 : '#96F6E2', amber = p ? p.core : '#FFD08A';
+    for (var i = 0; i < G.monoliths.length; i++) {
+      var m = G.monoliths[i];
+      if (m.taken) continue;
+      var a = Math.max(0.07, m.revealed) * (m.dimT > 0 ? 0.18 : 1);
+      ctx.save(); ctx.translate(m.x, m.y);
+      ctx.globalAlpha = a;
+      ctx.strokeStyle = wave; ctx.lineWidth = 1.5;
+      V.drawGlyph(ctx, 'diamond', 2.1, rgba(wave, 0.10), wave);
+      /* 六边碑身 */
+      ctx.beginPath();
+      for (var k = 0; k < 6; k++) {
+        var ang = -Math.PI / 2 + k * Math.PI / 3;
+        var px = Math.cos(ang) * 15, py = Math.sin(ang) * 15;
+        if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.stroke();
+      /* 三道声纹拓印 */
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (var q = 0; q < 3; q++) {
+        var yy = -5 + q * 5;
+        ctx.moveTo(-8, yy); ctx.quadraticCurveTo(0, yy - 4 + Math.sin(G.time / 620 + m.phase + q) * 2, 8, yy);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = a * (0.2 + 0.12 * Math.sin(G.time / 500 + m.phase));
+      ctx.beginPath(); ctx.arc(0, 0, 23, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    for (var j = 0; j < (G.batteries || []).length; j++) {
+      var b = G.batteries[j];
+      if (b.taken) continue;
+      ctx.save(); ctx.translate(b.x, b.y);
+      ctx.rotate(Math.sin(G.time / 1400 + b.phase) * 0.12);
+      ctx.globalAlpha = 0.65 + 0.2 * Math.sin(G.time / 420 + b.phase);
+      ctx.strokeStyle = amber; ctx.fillStyle = rgba(amber, 0.14); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.rect(-7, -11, 14, 22); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-3, -14); ctx.lineTo(3, -14);
+      ctx.moveTo(-4, -5); ctx.lineTo(4, -5); ctx.moveTo(-4, 0); ctx.lineTo(4, 0);
+      ctx.moveTo(-4, 5); ctx.lineTo(4, 5); ctx.stroke();
       ctx.restore();
     }
   }
@@ -203,6 +332,21 @@
     ctx.globalAlpha = 0.42;
     ctx.strokeStyle = p ? p.wave : '#96F6E2'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(26, 0); ctx.stroke();
+    /* 屏息：艇体周围一圈静默刻度环 */
+    if (G.breathOn) {
+      ctx.globalAlpha = 0.55;
+      ctx.strokeStyle = p ? p.wave2 : '#96F6E2'; ctx.lineWidth = 1;
+      ctx.setLineDash([2, 5]);
+      ctx.beginPath(); ctx.arc(0, 0, 22 + Math.sin(G.time / 420) * 1.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      for (var bt = 0; bt < 12; bt++) {
+        var ba = bt * Math.PI / 6;
+        ctx.moveTo(Math.cos(ba) * 26, Math.sin(ba) * 26);
+        ctx.lineTo(Math.cos(ba) * (bt % 3 === 0 ? 31 : 28.5), Math.sin(ba) * (bt % 3 === 0 ? 31 : 28.5));
+      }
+      ctx.stroke();
+    }
     ctx.restore(); ctx.globalAlpha = 1;
   }
 
@@ -226,6 +370,47 @@
     if (G.state === 'diving') { ctx.fillStyle = rgba(p ? p.bg : '#020409', 0.62); ctx.fillRect(0, 0, VIEW_W, VIEW_H); }
   }
 
+  /* 潮汐罗盘：屏幕右下角的同心刻度与相位指针，纯矢量 */
+  function drawTideCompass(ctx, G, p) {
+    if (!p) return;
+    var cx = 46, cy = VIEW_H - 46, col = p.wave, dim = p.line;
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    ctx.strokeStyle = dim; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 17, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath();
+    for (var i = 0; i < 12; i++) {
+      var a = i * Math.PI / 6;
+      ctx.moveTo(cx + Math.cos(a) * (i % 3 === 0 ? 20 : 22), cy + Math.sin(a) * (i % 3 === 0 ? 20 : 22));
+      ctx.lineTo(cx + Math.cos(a) * 24, cy + Math.sin(a) * 24);
+    }
+    ctx.stroke();
+    /* 相位弧：从正上方顺时针到当前相位 */
+    var t = (G.tideT || 0) / CFG.TIDE_MS, a2 = -Math.PI / 2 + t * Math.PI * 2;
+    ctx.globalAlpha = 0.85; ctx.strokeStyle = col; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.arc(cx, cy, 20, -Math.PI / 2, a2); ctx.stroke();
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a2) * 24, cy + Math.sin(a2) * 24); ctx.stroke();
+    ctx.globalAlpha = 0.75; ctx.fillStyle = col;
+    ctx.font = '600 9px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(G.tidePhase ? G.tidePhase.name : '潮', cx, cy);
+    ctx.restore();
+  }
+
+  /* 声呐台四角 bracket：细线不遮画面，只立起仪表的框 */
+  function drawFrameTicks(ctx, G, p) {
+    if (!p) return;
+    var c = rgba(p.wave, 0.42), L = 22, m = 12;
+    ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(m, m + L); ctx.lineTo(m, m); ctx.lineTo(m + L, m);
+    ctx.moveTo(VIEW_W - m - L, m); ctx.lineTo(VIEW_W - m, m); ctx.lineTo(VIEW_W - m, m + L);
+    ctx.moveTo(m, VIEW_H - m - L); ctx.lineTo(m, VIEW_H - m); ctx.lineTo(m + L, VIEW_H - m);
+    ctx.moveTo(VIEW_W - m - L, VIEW_H - m); ctx.lineTo(VIEW_W - m, VIEW_H - m); ctx.lineTo(VIEW_W - m, VIEW_H - m - L);
+    ctx.stroke(); ctx.restore();
+  }
+
   function drawJoystick(ctx, joy, p) {
     var c = p ? p.wave : '#96DCED';
     ctx.strokeStyle = rgba(c, 0.35); ctx.lineWidth = 2;
@@ -245,11 +430,14 @@
       var tc = c.x / T | 0, tr = c.y / T | 0;
       if (!G.sonar.memory[tr * world.W + tc]) continue;
       ctx.fillStyle = p ? p.core : '#FFCF7A';
-      ctx.fillRect(tc - 1, tr - 1, 3, 3);
+      ctx.save(); ctx.translate(tc, tr); ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-1.6, -1.6, 3.2, 3.2); ctx.restore();
     }
     if (G.hatch && G.hatch.active) {
-      ctx.fillStyle = p ? p.beacon : '#7DFFA8';
-      ctx.fillRect((G.hatch.x / T | 0) - 1, (G.hatch.y / T | 0) - 1, 3, 3);
+      ctx.strokeStyle = p ? p.beacon : '#7DFFA8'; ctx.lineWidth = 1;
+      ctx.save(); ctx.translate(G.hatch.x / T, G.hatch.y / T);
+      ctx.beginPath(); ctx.moveTo(0, -3); ctx.lineTo(3, 0); ctx.lineTo(0, 3); ctx.lineTo(-3, 0);
+      ctx.closePath(); ctx.stroke(); ctx.restore();
     }
     /* 声源方位：噪音事件在小地图上留痕 */
     if (G.sonar.noiseLog) for (var q = 0; q < G.sonar.noiseLog.length; q++) {
@@ -258,7 +446,16 @@
       ctx.beginPath(); ctx.arc(n.x / T, n.y / T, 3, 0, Math.PI * 2); ctx.stroke();
     }
     ctx.fillStyle = p ? p.player : '#D9F7FF';
-    ctx.fillRect((G.player.x / T | 0) - 1, (G.player.y / T | 0) - 1, 3, 3);
+    ctx.save(); ctx.translate(G.player.x / T, G.player.y / T); ctx.rotate(G.player.ang);
+    ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(-3, -3); ctx.lineTo(-1, 0); ctx.lineTo(-3, 3);
+    ctx.closePath(); ctx.fill(); ctx.restore();
+    /* 声纹碑拓印点 */
+    if (G.monoliths) for (var mi = 0; mi < G.monoliths.length; mi++) {
+      var mm = G.monoliths[mi];
+      if (mm.taken || mm.revealed < 0.3) continue;
+      ctx.strokeStyle = rgba(p ? p.wave2 : '#96F6E2', 0.8); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(mm.x / T, mm.y / T, 2.4, 0, Math.PI * 2); ctx.stroke();
+    }
   }
 
   window.Renderer = { create: create, render: render };

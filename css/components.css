@@ -121,3 +121,56 @@
   .ar-scroll { padding: 12px; }
   .ar-head, .ar-tabs, .ar-foot { padding-left: 12px; padding-right: 12px; }
 }
+
+/* ============================================================
+ * R4 组件层：矢量字形承载 / 仪表角标 / 模态质感 / 响应式收口
+ * 全部纯色描边与状态层，不引入渐变、位图或外部资源。
+ * ============================================================ */
+.ae-tab .glyph, .ae-card .glyph { display: inline-flex; align-items: center; justify-content: center; }
+.ae-tab .glyph svg, .ae-card .glyph svg { display: block; }
+.ae-tab[aria-pressed="true"] .glyph { color: var(--ae-on-primary); }
+.ae-card .glyph { color: var(--ae-primary); }
+.ae-btn, .ae-tab, .ae-chip { border-radius: var(--r-md, 12px); }
+.ae-tab { border-radius: 11px; }
+.ae-card:hover { border-color: var(--ae-line-strong, rgba(129,211,222,.46)); }
+
+/* 仪表舱角标：四角 bracket 用边框折线，不压内容 */
+.ar-dialog { position: relative; max-height: min(86dvh, 760px); }
+.ar-dialog::before, .ar-dialog::after {
+  content: ''; position: absolute; width: 18px; height: 18px; pointer-events: none;
+  border-color: var(--ae-line-strong, rgba(129,211,222,.46)); border-style: solid;
+}
+.ar-dialog::before { top: 6px; left: 6px; border-width: 2px 0 0 2px; }
+.ar-dialog::after { bottom: 6px; right: 6px; border-width: 0 2px 2px 0; }
+.ar-scroll, #overlay-content { scrollbar-width: thin; scrollbar-color: var(--ae-outline-variant) transparent; }
+.ar-scroll::-webkit-scrollbar, #overlay-content::-webkit-scrollbar { width: 6px; }
+.ar-scroll::-webkit-scrollbar-thumb, #overlay-content::-webkit-scrollbar-thumb {
+  background: var(--ae-outline-variant); border-radius: 3px; }
+.ar-scroll::-webkit-scrollbar-track, #overlay-content::-webkit-scrollbar-track { background: transparent; }
+.ar-tabs .ae-tab { flex: 0 0 auto; }
+.ar-upgrid, .ar-objgrid { grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); }
+.ar-tag { line-height: 1.5; }
+
+/* 主题面板：窄屏收进安全区，避免压住舞台 */
+@media (max-width: 700px) {
+  .ae-fab { bottom: max(12px, env(safe-area-inset-bottom)); right: 10px; }
+  .ae-panel { max-height: min(86dvh, 720px); overflow-y: auto; }
+  .ar-dialog { border-radius: 18px 14px 18px 14px; }
+  .ar-upgrid, .ar-objgrid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .ar-glyph svg { width: 34px; height: 34px; }
+}
+@media (max-width: 420px) {
+  .ae-card { width: min(132px, 31%); min-height: 132px; }
+  .ae-card .glyph svg { width: 22px; height: 22px; }
+  .ar-upgrid, .ar-objgrid { grid-template-columns: 1fr; }
+}
+
+/* 主题入口：窄屏收成圆形矢量钮，品牌区留出余量，互不遮挡 */
+@media (max-width: 700px) {
+  .ae-fab { width: 38px; height: 38px; padding: 0; top: 8px; right: 8px;
+    border-radius: 50%; font-size: 0; justify-content: center; letter-spacing: 0; }
+  .ae-fab::before { content: '◐'; font-size: 17px; color: var(--ae-primary); }
+  .brand { padding-right: 42px; }
+  .ae-panel { top: 52px; right: 8px; width: min(300px, calc(100vw - 16px));
+    max-height: min(80dvh, 640px); }
+}

@@ -23,17 +23,21 @@
     </header>
 
     <section id="hud">
-      <div class="gauge"><span class="g-label">深度</span><span class="g-value" id="depth">800m</span></div>
-      <div class="gauge"><span class="g-label">艇体</span><span class="g-dots" id="hearts"></span></div>
-      <div class="gauge"><span class="g-label">核心</span><span class="g-dots" id="cores"></span></div>
-      <div class="gauge gauge-energy">
+      <div class="gauge" data-icon="depth"><span class="g-label">深度</span><span class="g-value" id="depth">800m</span></div>
+      <div class="gauge" data-icon="hull"><span class="g-label">艇体</span><span class="g-dots" id="hearts"></span></div>
+      <div class="gauge" data-icon="core"><span class="g-label">核心</span><span class="g-dots" id="cores"></span></div>
+      <div class="gauge gauge-energy" data-icon="energy">
         <span class="g-label">声呐能量</span>
         <div class="wavy" id="wavy"><svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true">
           <path id="wavy-path" d=""/><path id="wavy-fill" d=""/></svg></div>
       </div>
-      <div class="gauge"><span class="g-label">氧气</span><span class="g-value" id="oxygen">100%</span></div>
-      <div class="gauge gauge-biome"><span class="g-label">深度带</span><span class="g-value" id="biome">大陆架残响</span></div>
-      <div class="gauge gauge-objective"><span class="g-label">本层目标</span>
+      <div class="gauge" data-icon="oxygen"><span class="g-label">氧气</span><span class="g-value" id="oxygen">100%</span></div>
+      <div class="gauge gauge-biome" data-icon="biome"><span class="g-label">深度带</span><span class="g-value" id="biome">大陆架残响</span></div>
+      <div class="gauge gauge-tide" data-icon="tide"><span class="g-label">潮汐</span>
+        <span class="g-value" id="tide">涨潮</span><span class="g-ring" id="tide-ring-slot"></span></div>
+      <div class="gauge gauge-breath" data-icon="breath"><span class="g-label">屏息</span>
+        <span class="g-value" id="breath">3.2s</span><div class="breath-bar"><i id="breath-fill"></i></div></div>
+      <div class="gauge gauge-objective" data-icon="objective"><span class="g-label">本层目标</span>
         <span class="g-value" id="objective">拾取回声</span><canvas id="indicator" width="48" height="48" aria-hidden="true"></canvas></div>
       <div class="hud-btns">
         <button id="btn-pause" class="ae-btn">暂停 (P)</button>

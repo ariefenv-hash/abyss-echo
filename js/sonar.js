@@ -151,7 +151,7 @@
     var kind = opts.kind || 'ping';
     var spec = opts.spec || SPECS.SONAR_SPECS[0];
     var id = ++s.pingSeq;
-    var aiR = (opts.aiRadius || 0) * (world.biome ? world.biome.noiseMul : 1);
+    var aiR = (opts.aiRadius || 0) * (world.biome ? world.biome.noiseMul : 1) * (G.tideNoise || 1);
     /* 热液喷口掩蔽：发声点落在 VENT 格则半径再打折 */
     var tc = (opts.x / T) | 0, tr = (opts.y / T) | 0;
     if (world.tileAt(tc, tr) === TILES.VENT) aiR *= 0.45;

@@ -65,6 +65,15 @@
     G.lowEnergyT = 0; G.decoys = CFG.DECOY_BASE + (G.upgrades.pouch ? 2 : 0);
     G.sonarSpec = SPECS.SONAR_SPECS[0];
     G.shieldUsed = false;
+    /* R4 探索点：从世界的种子化布点生成实体 */
+    G.monoliths = G.world.monolithTiles.map(function (t) {
+      return { x: (t.c + 0.5) * T, y: (t.r + 0.5) * T, phase: t.phase,
+        taken: false, revealed: 0, dimT: 0 };
+    });
+    G.batteries = G.world.batteryTiles.map(function (t) {
+      return { x: (t.c + 0.5) * T, y: (t.r + 0.5) * T, phase: t.phase, taken: false };
+    });
+    G.breath = CFG.BREATH_MAX; G.breathOn = false; G.passiveT = 0; G.relicT = 0;
     window.World.refield(G.world, G.world.startTile.c, G.world.startTile.r, 0);
 
     /* 出生声呐：只照亮，不发声（不吸引猎手） */
@@ -90,7 +99,10 @@
       objective: SPECS.OBJECTIVES[0], coreTarget: CFG.CORES_PER_LEVEL,
       objectiveT: 0, silentPenaltyT: 0, lastObjective: null,
       decoys: CFG.DECOY_BASE, sonarSpec: SPECS.SONAR_SPECS[0],
-      hooks: hooks || {}, stats: { pings: 0, decoys: 0, cores: 0, hits: 0 }
+      hooks: hooks || {}, stats: { pings: 0, decoys: 0, cores: 0, hits: 0 },
+      tideT: 0, tideNoise: 1, tidePhase: SPECS.TIDE_PHASES[0], tideFrac: 0,
+      breath: CFG.BREATH_MAX, breathOn: false,
+      monoliths: [], batteries: [], passiveT: 0, relicT: 0
     };
     applyMask(G, opts.upgradeMask || 0);
     buildLevel(G, 1, true);
@@ -117,6 +129,7 @@
     if (opts.upgradeMask != null) { G.upgrades = {}; G.upgradeMask = opts.upgradeMask; applyMask(G, opts.upgradeMask); }
     G.hearts = CFG.HEARTS; G.stats = { pings: 0, decoys: 0, cores: 0, hits: 0 };
     G.prevMemory = null; G.lastBiome = null; G.lastObjective = null;
+    G.tideT = 0; G.tideNoise = 1; G.tidePhase = SPECS.TIDE_PHASES[0];
     window.FX.clearAll();
     buildLevel(G, opts.level || 1, false);
     G.state = 'playing';
@@ -145,9 +158,19 @@
       x: p.x, y: p.y, kind: 'ping', spec: spec,
       audible: spec.audible, aiRadius: spec.aiRadius,
       angular: angular, angle: ang,
-      rangeMul: (G.upgrades.resonator && spec.id === 'low') ? 1.25 : 1
+      rangeMul: ((G.upgrades.resonator && spec.id === 'low') ? 1.25 : 1) *
+        (spec.reveal && G.breathOn ? CFG.BREATH_PASSIVE_MUL : 1)
     });
     G.stats.pings++;
+    /* 被动监听开一扇 2.5 秒的方位窗；主动声呐反把声纹碑抹暗 4 秒 */
+    if (spec.reveal) {
+      G.passiveT = CFG.PASSIVE_WINDOW_MS;
+    } else {
+      for (var mi = 0; mi < G.monoliths.length; mi++) {
+        var mo = G.monoliths[mi];
+        if (!mo.taken && U.hyp(mo.x - p.x, mo.y - p.y) < spec.maxR) mo.dimT = CFG.MONOLITH_DIM_MS;
+      }
+    }
     if (G.objective && G.objective.silent && spec.id !== 'passive') {
       G.silentPenaltyT = 3000;
       G.hatch.active = false;
@@ -293,7 +316,13 @@
     }
 
     /* ------- playing ------- */
-    window.Entities.updatePlayer(G.world, G.player, input, dt, function (x, y) { onStep(G, x, y); });
+    stepTide(G, dtMs);
+    stepBreath(G, input, dt);
+    /* 屏息：停航、静默、被动耳更远；只把输入清零，不改玩家状态机 */
+    var pin = G.breathOn ? { x: 0, y: 0, gait: 'creep', upgradeFin: false } : input;
+    window.Entities.updatePlayer(G.world, G.player, pin, dt, function (x, y) { onStep(G, x, y); });
+    if (G.breathOn) G.player.energy = Math.min(CFG.ENERGY_MAX,
+      G.player.energy + CFG.ENERGY_REGEN * (CFG.BREATH_ENERGY_MUL - 1) * dt);
     window.Entities.updateMonsters(G.world, G.monsters, G.player, dt, true);
     updateDecoys(G, dtMs);
     var p = G.player;
@@ -317,8 +346,13 @@
       }
     }
 
-    /* 氧气：生态带系数 + 压载舱 */
-    var drain = CFG.OXYGEN_DRAIN / (G.biome.oxygen || 1) * (G.upgrades.ballast ? 0.8 : 1);
+    /* 回声方位窗 + 探索点 */
+    G.passiveT = Math.max(0, G.passiveT - dtMs);
+    stepRelics(G, dtMs);
+
+    /* 氧气：生态带系数 + 压载舱 + 屏息代价 */
+    var drain = CFG.OXYGEN_DRAIN / (G.biome.oxygen || 1) * (G.upgrades.ballast ? 0.8 : 1) *
+      (G.breathOn ? CFG.BREATH_OXY_MUL : 1);
     p.oxygen = Math.max(0, p.oxygen - drain * dt);
     if (p.oxygen <= 0) {
       p.oxygen = CFG.OXYGEN_MAX * 0.35;
@@ -407,7 +441,7 @@
 
     /* 洋流推移：压载舱减半 */
     if (G.world.tileAt((p.x / T) | 0, (p.y / T) | 0) === TILES.CURRENT) {
-      var cf = G.upgrades.ballast ? 0.5 : 1;
+      var cf = (G.upgrades.ballast ? 0.5 : 1) * G.tideNoise;
       window.Entities.moveCircle(G.world, p, Math.cos(G.time / 900) * 22 * dt * cf, Math.sin(G.time / 700) * 18 * dt * cf);
     }
 
@@ -420,6 +454,7 @@
   }
 
   function menuUpdate(G, dtMs, dt) {
+    stepTide(G, dtMs);
     G.autoPingT -= dtMs;
     if (G.autoPingT <= 0) {
       G.autoPingT = 2600;
@@ -433,8 +468,64 @@
     if (G.snowT >= 180) { G.snowT = 0; window.FX.snow(G.cam.x + U.rand(0, CFG.VIEW_W), G.cam.y - 10); }
   }
 
+  /* —— 潮汐四相：噪声传播与暗流强度随相位呼吸 —— */
+  function stepTide(G, dtMs) {
+    G.tideT = (G.tideT + dtMs) % CFG.TIDE_MS;
+    var q = G.tideT / (CFG.TIDE_MS / 4), i = Math.floor(q);
+    G.tideFrac = q - i;
+    var a = SPECS.tidePhase(i), b = SPECS.tidePhase(i + 1);
+    G.tidePhase = a;
+    G.tideNoise = U.lerp(a.noise, b.noise, G.tideFrac);
+  }
+
+  /* —— 屏息：储量按住消耗、松开回满 —— */
+  function stepBreath(G, input, dt) {
+    var want = !!input.breath && G.breath > 0.02;
+    G.breathOn = want;
+    if (want) G.breath = Math.max(0, G.breath - dt);
+    else G.breath = Math.min(CFG.BREATH_MAX, G.breath + dt * CFG.BREATH_REGEN);
+  }
+
+  /* —— 声纹碑 / 琥珀电池：显形、隐灭、拓印 —— */
+  function stepRelics(G, dtMs) {
+    var p = G.player, passive = G.sonarSpec && G.sonarSpec.reveal;
+    var dt = dtMs / 1000;
+    for (var i = 0; i < G.monoliths.length; i++) {
+      var m = G.monoliths[i];
+      if (m.taken) continue;
+      m.dimT = Math.max(0, m.dimT - dtMs);
+      var d = U.hyp(m.x - p.x, m.y - p.y);
+      var want = m.dimT <= 0 && (d < 62 || (passive && d < CFG.MONOLITH_REVEAL_R));
+      m.revealed = U.clamp(m.revealed + (want ? dt * 3 : -dt * 2), 0, 1);
+      if (d < CFG.MONOLITH_PICK_R) {
+        m.taken = true;
+        p.energy = Math.min(CFG.ENERGY_MAX, p.energy + CFG.MONOLITH_ENERGY);
+        p.oxygen = Math.min(CFG.OXYGEN_MAX * (G.upgrades.ballast ? 1.3 : 1), p.oxygen + CFG.MONOLITH_OXY);
+        G.decoys = Math.min(CFG.DECOY_MAX, G.decoys + 1);
+        window.AudioFX.chime();
+        window.FX.burst(m.x, m.y, [150, 246, 226], 20, 1.1);
+        window.FX.addText(m.x, m.y - 20, '声纹拓印', [150, 246, 226], 14);
+        window.Snackbar.show('碑上无声 · 能量与氧气回充');
+      }
+    }
+    for (var j = 0; j < G.batteries.length; j++) {
+      var b = G.batteries[j];
+      if (b.taken) continue;
+      if (U.hyp(b.x - p.x, b.y - p.y) < 20) {
+        b.taken = true;
+        p.energy = Math.min(CFG.ENERGY_MAX, p.energy + CFG.BATTERY_ENERGY);
+        p.oxygen = Math.min(CFG.OXYGEN_MAX * (G.upgrades.ballast ? 1.3 : 1), p.oxygen + CFG.BATTERY_OXY);
+        window.AudioFX.chime();
+        window.FX.burst(b.x, b.y, [255, 208, 128], 18, 1.0);
+        window.FX.addText(b.x, b.y - 18, '琥珀余温', [255, 216, 150], 13);
+        window.Snackbar.show('琥珀电池 · 余温尚存');
+      }
+    }
+  }
+
   window.Game = {
     create: create, start: start, update: update, tryPing: tryPing,
+    stepTide: stepTide, stepBreath: stepBreath, stepRelics: stepRelics,
     throwDecoy: throwDecoy, chooseUpgrade: chooseUpgrade,
     pause: pause, resume: resume, maskOf: maskOf
   };

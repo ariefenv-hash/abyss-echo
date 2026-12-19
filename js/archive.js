@@ -9,7 +9,8 @@
   var TABS = [
     { id: 'biome', name: '深度带' },
     { id: 'predator', name: '盲眼者' },
-    { id: 'kit', name: '波型与改造' }
+    { id: 'kit', name: '波型与改造' },
+    { id: 'mechanics', name: '潮汐与器物' }
   ];
   var layer = null, scrollEl = null, contentEl = null, edge = null, tab = 'biome';
 
@@ -72,8 +73,27 @@
       }).join('') + '</div>';
     return '<p class="ar-intro">每一件改造，都只改“你怎么听”。</p>' + waves + objs + ups;
   }
+  function renderMechanics() {
+    var p = P(), seq = S.SEQUENCE;
+    var phases = '<h4 class="ar-sub">潮汐四相 · 每 24 秒</h4><div class="ar-upgrid">' +
+      SPECS.TIDE_PHASES.map(function (t, i) {
+        return '<div class="ar-up"><b>' + t.glyph + ' ' + t.name + '</b><span>' + t.hint +
+          '</span><small>声行系数 ×' + t.noise.toFixed(2) + '</small></div>';
+      }).join('') + '</div>';
+    var mechs = '<h4 class="ar-sub">值守五则</h4>' +
+      SPECS.MECHANICS.map(function (m, i) {
+        var col = i % 2 ? (p ? p.tertiary : '#B8C6EA') : (p ? p.primary : '#81D3DF');
+        return card('<div class="ar-glyph">' + glyphSVG(seq[(i + 1) % seq.length], col) + '</div>' +
+          '<div class="ar-body"><h3>' + m.name + (m.key ? ' <small>' + m.key + '</small>' : '') +
+          '</h3><p class="ar-verse">' + m.verse + '</p><p class="ar-lore">' + m.lore +
+          '</p><span class="ar-tag">' + m.hint + '</span></div>');
+      }).join('');
+    return '<p class="ar-intro">' + SPECS.LORE.mechanicsIntro + '</p>' + phases + mechs;
+  }
   function render() {
-    contentEl.innerHTML = tab === 'biome' ? renderBiome() : (tab === 'predator' ? renderPredator() : renderKit());
+    contentEl.innerHTML = tab === 'biome' ? renderBiome()
+      : tab === 'predator' ? renderPredator()
+      : tab === 'mechanics' ? renderMechanics() : renderKit();
     document.querySelectorAll('[data-ar-tab]').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.dataset.arTab === tab));
     });

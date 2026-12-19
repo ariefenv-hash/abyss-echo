@@ -164,6 +164,37 @@
     })
   ]);
 
+  /* R4 机制表：全局节律 / 主动代价 / 探索点 / 深度带器物 / 被动可视化。
+   * 全部只描述「怎么听」的延伸，不改三类目标与波型数值。 */
+  var TIDE_PHASES = Object.freeze([
+    Object.freeze({ id: 'flood', name: '涨潮', glyph: '◒', hint: '声行渐远', noise: 1.02 }),
+    Object.freeze({ id: 'high', name: '满潮', glyph: '●', hint: '一鸣皆闻', noise: 1.20 }),
+    Object.freeze({ id: 'ebb', name: '退潮', glyph: '◓', hint: '暗流回卷', noise: 1.02 }),
+    Object.freeze({ id: 'low', name: '枯潮', glyph: '○', hint: '海暂屏息', noise: 0.85 })
+  ]);
+  var MECHANICS = Object.freeze([
+    Object.freeze({ id: 'tide', name: '潮汐四相', glyph: '◒', tag: '律',
+      hint: '每 24 秒一周期：涨潮、满潮、退潮、枯潮',
+      verse: '潮满则声远，潮枯则海静',
+      lore: '深水并非恒静。每二十四秒，整片海缓慢吸满又吐空。满潮时一声鸣响能传到极远，枯潮里连自己的划水声都显得近。老潜航员不看表，只看回声走了多远。' }),
+    Object.freeze({ id: 'breath', name: '屏息', glyph: '◌', tag: '静', key: 'X',
+      hint: '按住 X：停航、不生噪音、被动监听更远；氧气消耗更快',
+      verse: '万籁退远，只余心跳',
+      lore: '关掉推进，收住螺旋桨，让艇体随水悬停。此时海不再被你惊动，被动耳能听见更远处的游弋；代价是舱内氧气烧得格外快。屏息有储量，松开方缓缓回满。' }),
+    Object.freeze({ id: 'monolith', name: '声纹碑', glyph: '⬡', tag: '记',
+      hint: '被动监听令其显形；主动声呐反使其隐灭 4 秒；拓印可得补给',
+      verse: '以沉默换取刻痕',
+      lore: '历代潜航员在岩间立下无字碑，只在被动耳里显形。一旦发出主动声呐，碑上的声纹便如被呵气抹去，须再等四秒。靠近拓印，可得能量、氧气与一枚诱饵。' }),
+    Object.freeze({ id: 'battery', name: '琥珀电池', glyph: '▤', tag: '器',
+      hint: '沉船带残骸间偶存，拾取补氧气与能量',
+      verse: '旧式声呐遗落的余温',
+      lore: '断裂舱骸间常卡着旧式声呐的琥珀电池，至今仍在暗处微微发烫。它不回答任何叩问，只把最后一点余温交给后来者。' }),
+    Object.freeze({ id: 'bearing', name: '回声方位线', glyph: '⌁', tag: '听',
+      hint: '被动监听后 2.5 秒内，画面浮出最近三处声源的方位虚线',
+      verse: '不点灯，也能读出方向',
+      lore: '被动耳不照亮岩壁，却把声源的方向一笔一笔描在黑水之上。三道细线，各自通向一种正在靠近的东西。' })
+  ]);
+
   /* 回声档案：叙事层文案（D 层二创，不进 AOSP 基准） */
   var LORE = Object.freeze({
     shelf: Object.freeze({ title: '大陆架残响', verse: '浅层回声尚有余温',
@@ -184,7 +215,8 @@
       stalker: '最谙熟水下地形的狩猎者，能借回声绕开重重岩壁，直扑声源所在。',
       leviathan: '它本身便会吐出声波，以回声将你照出。每下潜五重水层，这片海都会亲自前来寻你一次。'
     }),
-    archiveIntro: '在无光深渊，没有东西被看见，只有东西被听见。以下是历次下潜留下的回声记录。'
+    archiveIntro: '在无光深渊，没有东西被看见，只有东西被听见。以下是历次下潜留下的回声记录。',
+    mechanicsIntro: '海有自己的节律。以下五则，是潜航员在回声之外学会的事。'
   });
 
   window.SPECS = {
@@ -194,6 +226,8 @@
     BIOME_TABLE: BIOME_TABLE,
     PREDATOR_TYPES: PREDATOR_TYPES,
     UPGRADES: UPGRADES, OBJECTIVES: OBJECTIVES, LORE: LORE,
+    TIDE_PHASES: TIDE_PHASES, MECHANICS: MECHANICS,
+    tidePhase: function (i) { return TIDE_PHASES[((i % 4) + 4) % 4]; },
     sonar: function (id) { for (var i = 0; i < SONAR_SPECS.length; i++) if (SONAR_SPECS[i].id === id) return SONAR_SPECS[i]; return SONAR_SPECS[0]; },
     predator: function (id) { for (var i = 0; i < PREDATOR_TYPES.length; i++) if (PREDATOR_TYPES[i].id === id) return PREDATOR_TYPES[i]; return PREDATOR_TYPES[0]; },
     biome: function (id) { for (var i = 0; i < BIOME_TABLE.length; i++) if (BIOME_TABLE[i].id === id) return BIOME_TABLE[i]; return BIOME_TABLE[0]; },

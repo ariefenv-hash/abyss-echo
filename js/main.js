@@ -25,7 +25,7 @@
     onHurt: function () { flashHud(); }
   });
 
-  var input = { x: 0, y: 0, keys: {}, gait: 'walk', upgradeFin: false,
+  var input = { x: 0, y: 0, keys: {}, gait: 'walk', breath: false, upgradeFin: false,
     joy: { active: false, anchorX: 0, anchorY: 0, knobX: 0, knobY: 0, x: 0, y: 0 } };
 
   function syncKeys() {
@@ -62,7 +62,9 @@
       var b = document.createElement('button'); b.type = 'button'; b.className = 'ae-tab';
       b.dataset.sonar = s.id; b.setAttribute('role', 'tab');
       b.setAttribute('aria-label', '声呐波型 ' + s.name); b.title = s.hint;
-      b.innerHTML = '<span class="glyph">' + s.glyph + '</span>' + s.name + '<span class="key">' + s.key + '</span>';
+      var wi = { pulse: 'sonar', beam: 'beam', low: 'low', passive: 'passive' }[s.id] || 'echo';
+      b.innerHTML = '<span class="glyph">' + V.hudSVG(wi, 'currentColor', 16, 1.6) + '</span>' +
+        s.name + '<span class="key">' + s.key + '</span>';
       b.addEventListener('click', function () { selectSonar(s.id); });
       box.appendChild(b);
     });
@@ -107,7 +109,7 @@
       run ? '<button class="ae-btn" id="ov-resume">继续 · ' + (run.level * CFG.DEPTH_PER_LEVEL) + 'm</button>' : '',
       '<button class="ae-btn" id="ov-daily">每日种子 #' + d.no + '</button>',
       '</div>',
-      '<p style="margin-top:12px;font-size:10px">1–4 切换波型 · Q 投掷诱饵 · Shift 全速 · Ctrl 潜行静音 · 集齐核心，点亮信标，改造声呐</p>'
+      '<p style="margin-top:12px;font-size:10px">1–4 切换波型 · Q 投掷诱饵 · Shift 全速 · Ctrl 潜行静音 · X 屏息 · 集齐核心，点亮信标，改造声呐</p>'
     ].join(''));
     var st = $('ov-start'); if (st) st.onclick = restart;
     var rs = $('ov-resume'); if (rs) rs.onclick = function () { resumeRun(run); };
@@ -150,7 +152,9 @@
     offer.forEach(function (u, i) {
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'ae-card'; b.dataset.upgrade = u.id;
-      b.innerHTML = '<div class="glyph">' + u.glyph + '</div><div class="name">' + u.name + '</div>' +
+      var ic = { '听': 'passive', '静': 'breath', '响': 'low', '记': 'monolith', '行': 'hull',
+                 '诈': 'decoy', '束': 'beam', '潜': 'oxygen', '护': 'compass' }[u.tag] || 'echo';
+      b.innerHTML = '<div class="glyph">' + V.hudSVG(ic, 'currentColor', 26, 1.6) + '</div><div class="name">' + u.name + '</div>' +
         '<div class="desc">' + u.desc + '</div><div class="tag">' + u.tag + '</div>' +
         '<div class="idx">' + (i + 1) + '</div>';
       b.onclick = function () { window.Game.chooseUpgrade(G, u.id); upgradeLayer.hidden = true; };
@@ -219,6 +223,7 @@
     else if (key === 'Control' || key === 'Alt') setGait('creep');
     else if (key === 'p' || key === 'P') togglePause();
     else if (key === 'm' || key === 'M') toggleSound();
+    else if (key === 'x' || key === 'X') input.breath = true;
     else if (key === 'c' || key === 'C') copyCode();
     else if (key === 'i' || key === 'I') { if (window.Archive) window.Archive.toggle(); }
     else if (key === 'Escape') { if (window.Archive) window.Archive.close(); }
@@ -238,6 +243,7 @@
     else if (key === 'ArrowLeft' || key === 'a' || key === 'A') input.keys.left = false;
     else if (key === 'ArrowRight' || key === 'd' || key === 'D') input.keys.right = false;
     else if (key === 'Shift' || key === 'Control' || key === 'Alt') setGait('walk');
+    else if (key === 'x' || key === 'X') input.breath = false;
     syncKeys();
   });
 
@@ -295,6 +301,7 @@
     for (var i = 0; i < n; i++) {
       var d = document.createElement('span');
       d.className = 'dot ' + (cls || '') + (i < (el.dataset.on | 0) ? ' on' : '');
+      d.innerHTML = V.hudSVG(cls === 'core' ? 'core' : 'hull', 'currentColor', 14, 1.7);
       el.appendChild(d);
     }
   }
@@ -325,6 +332,24 @@
       $('objective').textContent = '静默中断 ' + Math.ceil(G.silentPenaltyT / 1000) + 's';
     } else $('objective').textContent = obj ? obj.name : '—';
     $('decoy-count').textContent = G.decoys;
+    /* 潮汐相位环 + 屏息储量 */
+    var tide = G.tidePhase, tf = G.tideFrac || 0;
+    $('tide').textContent = tide ? tide.name : '—';
+    var arc = document.getElementById('tide-arc'), hand = document.getElementById('tide-hand');
+    if (arc) {
+      var a0 = -Math.PI / 2, a1 = a0 + ((G.tideT || 0) / CFG.TIDE_MS) * Math.PI * 2;
+      arc.setAttribute('d', 'M' + (22 + Math.cos(a0) * 18).toFixed(2) + ' ' + (22 + Math.sin(a0) * 18).toFixed(2) +
+        ' A18 18 0 ' + (a1 - a0 > Math.PI ? 1 : 0) + ' 1 ' +
+        (22 + Math.cos(a1) * 18).toFixed(2) + ' ' + (22 + Math.sin(a1) * 18).toFixed(2));
+    }
+    if (hand) {
+      var ha = -Math.PI / 2 + ((G.tideT || 0) / CFG.TIDE_MS) * Math.PI * 2;
+      hand.setAttribute('x2', (22 + Math.cos(ha) * 15).toFixed(2));
+      hand.setAttribute('y2', (22 + Math.sin(ha) * 15).toFixed(2));
+    }
+    $('breath').textContent = (G.breath || 0).toFixed(1) + 's';
+    $('breath-fill').style.width = ((G.breath || 0) / CFG.BREATH_MAX * 100).toFixed(1) + '%';
+    document.querySelector('.gauge-breath').classList.toggle('active', !!G.breathOn);
     var w = wavyPath(p.energy);
     $('wavy-path').setAttribute('d', w.line);
     $('wavy-fill').setAttribute('d', w.fill);
@@ -332,7 +357,7 @@
   }
 
   /* ---------- 固定步长主循环 ---------- */
-  var last = performance.now(), acc = 0, STEP = 1000 / 60;
+  var last = performance.now(), acc = 0, STEP = 1000 / 60, tideAudioT = 0;
   function frame(ts) {
     var dt = Math.min(50, Math.max(0, ts - last));
     last = ts; acc += dt;
@@ -347,6 +372,9 @@
     window.Shapes.drawIndicator(indCtx, indicator, 24, 24, 44,
       pal ? pal.primary : '#81D3DF', !!(window.AETheme && window.AETheme.prefs().reduceMotion));
     updateHud();
+    /* 音频随潮汐相位缓慢变闷/变亮，节流到每 240ms 一次 */
+    tideAudioT += dt;
+    if (tideAudioT >= 240) { tideAudioT = 0; if (window.AudioFX && window.AudioFX.tide) window.AudioFX.tide(G.tideNoise); }
     requestAnimationFrame(frame);
   }
 
@@ -354,6 +382,24 @@
   window.AB = { G: G, R: R, input: input, selectSonar: selectSonar,
     startDaily: startDaily, restart: restart, currentCode: currentCode, copyCode: copyCode,
     indicator: indicator, Archive: window.Archive, Shapes: window.Shapes };
+  /* 仪表矢量：每个 gauge 的标签左侧注入同一套 24×24 字形 */
+  document.querySelectorAll('#hud .gauge[data-icon]').forEach(function (g) {
+    var lab = g.querySelector('.g-label');
+    if (!lab) return;
+    var ic = document.createElement('span'); ic.className = 'g-icon';
+    ic.innerHTML = V.hudSVG(g.dataset.icon, 'currentColor', 13, 1.7);
+    lab.insertBefore(ic, lab.firstChild);
+  });
+  var ringSlot = $('tide-ring-slot');
+  if (ringSlot) {
+    var pal = window.AETheme ? window.AETheme.palette() : null;
+    ringSlot.innerHTML = V.phaseRingSVG(pal ? pal.primary : '#81D3DF', pal ? pal.outlineVariant : '#3A4848', 34);
+    if (window.AETheme) window.AETheme.onChange(function () {
+      var q = window.AETheme.palette(), arc = document.getElementById('tide-arc'), hand = document.getElementById('tide-hand');
+      if (arc) arc.setAttribute('stroke', q.primary);
+      if (hand) hand.setAttribute('stroke', q.primary);
+    });
+  }
   buildTabs(); setGait('walk'); showMenu();
   requestAnimationFrame(frame);
 })();
